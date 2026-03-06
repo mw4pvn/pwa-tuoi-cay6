@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Water PRO</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#0f172a;
+color:white;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+margin:10px;
+border-radius:15px;
+}
+
+button{
+padding:10px 20px;
+font-size:18px;
+border-radius:10px;
+border:none;
+background:#22c55e;
+color:white;
+}
+
+input{
+font-size:18px;
+width:80px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>🌱 ESP32 TƯỚI CÂY PRO</h2>
+
+<div class="card">
+Độ ẩm đất<br>
+<h1 id="soil">--</h1>
+</div>
+
+<div class="card">
+Ngưỡng<br>
+<input id="th" value="40">
+<button onclick="setTH()">Lưu</button>
+</div>
+
+<div class="card">
+Thời gian tưới<br>
+<input id="t" value="5">
+<button onclick="setT()">Lưu</button>
+</div>
+
+<div class="card">
+<button onclick="pump()">Tưới ngay</button>
+</div>
+
+<div class="card">
+<button onclick="auto()">Auto</button>
+<button onclick="manual()">Manual</button>
+</div>
+
+<div class="card">
+Giờ ESP<br>
+<div id="time">--</div>
+</div>
+
+<script>
+
+let esp=""
+
+async function findESP(){
+
+try{
+await fetch("http://esp32.local/status")
+esp="http://esp32.local"
+}catch{
+
+esp="http://192.168.4.1"
+}
+
+}
+
+async function load(){
+
+let r=await fetch(esp+"/status")
+let j=await r.json()
+
+soil.innerText=j.soil+" %"
+th.value=j.threshold
+t.value=j.pumpTime
+time.innerText=j.time
+
+}
+
+function pump(){
+fetch(esp+"/pump")
+}
+
+function setTH(){
+fetch(esp+"/set?th="+th.value)
+}
+
+function setT(){
+fetch(esp+"/set?t="+t.value)
+}
+
+function auto(){
+fetch(esp+"/set?a=1")
+}
+
+function manual(){
+fetch(esp+"/set?a=0")
+}
+
+setInterval(load,2000)
+
+findESP()
+
+</script>
+
+</body>
+</html>
